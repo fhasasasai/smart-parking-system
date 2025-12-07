@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"> 
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Prompt', sans-serif;
+        background: #ffffff;
+        padding-bottom: 50px;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .ui-wrapper {
+        position: relative;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding-top: 20px;
+    }
+
+    .responsive-width {
+        width: 92%;
+        max-width: 500px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .box {
+        position: relative;
+        background: #2b2b2b;
+        color: white;
+        padding: 20px;
+        min-height: 100px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        border-radius: 20px;
+        line-height: 1.4;
+        font-size: 28px;
+        font-weight: 600;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    }
+
+    @media (min-width: 768px) {
+        .box { font-size: 36px; min-height: 250px; }
+    }
+
+    .corner {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: white;
+        border-radius: 50%;
+    }
+    .tl { top: 15px; left: 15px; }
+    .tr { top: 15px; right: 15px; }
+    .bl { bottom: 15px; left: 15px; }
+    .br { bottom: 15px; right: 15px; }
+
+    .mode-select {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        height: 60px;
+    }
+
+    .mode-box {
+        background: #f3f4f6;
+        color: #4b5563;
+        border-radius: 30px;
+        flex: 1; 
+        text-align: center;
+        font-size: 16px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+    .mode-box:hover, .mode-box.active {
+        background: #0062fc;
+        color: #ffffff;
+        box-shadow: 0 4px 15px rgba(0, 98, 252, 0.4);
+        transform: translateY(-2px);
+    }
+    .icon { width: 22px; height: 22px; }
+
+    .section-header {
+        margin-top: 30px;
+        margin-bottom: 15px;
+        padding-left: 5px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+    .section-header .title {
+        color: #1f2937;
+        font-size: 20px;
+        font-weight: 600;
+    }
+    .section-header .subtitle {
+        color: #9ca3af;
+        font-size: 13px;
+        margin-top: 4px;
+        font-weight: 300;
+    }
+
+    .setting-box {
+        background: #f9fafb;
+        border-radius: 20px;
+        padding: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 12px;
+        border: 1px solid #f3f4f6;
+    }
+    .icon-circle {
+        width: 50px;
+        height: 50px;
+        background: #2d2d2d;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .icon-circle svg { width: 24px; height: 24px; stroke: white; stroke-width: 2; }
+    
+    .setting-info { flex: 1; display: flex; flex-direction: column; }
+    .setting-info .title { font-size: 16px; color: #1f2937; font-weight: 600; margin-bottom: 2px; }
+    .setting-info .subtitle { font-size: 12px; color: #9ca3af; }
+
+    .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+        position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #e5e7eb; border-radius: 34px; transition: 0.3s;
+    }
+    .slider:before {
+        position: absolute; content: ""; height: 22px; width: 22px;
+        left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: 0.3s;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    input:checked + .slider { background-color: #0062fc; }
+    input:checked + .slider:before { transform: translateX(22px); }
+
+    .table-card {
+        background: #ffffff;
+        border-radius: 20px;
+        padding: 0;
+        margin-top: 10px;
+        border: 1px solid #eeeeee;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        overflow: hidden;
+    }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    
+    th { 
+        text-align: left; 
+        color: #6b7280; 
+        font-weight: 500; 
+        font-size: 11px; 
+        padding: 15px;
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    td { 
+        padding: 15px; 
+        color: #374151; 
+        font-weight: 500; 
+        border-bottom: 1px solid #f3f4f6; 
+        vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    
+    td.ts-col { color: #6b7280; font-size: 12px; text-align: right; line-height: 1.4; }
+    th.ts-head { text-align: right; }
+    
+    .loading-text { color: #9ca3af; text-align: center; padding: 40px; font-size: 14px; }
+    
+    .badge { 
+        padding: 4px 8px; 
+        border-radius: 6px; 
+        font-size: 11px; 
+        font-weight: 700;
+        display: inline-block;
+        min-width: 55px;
+        text-align: center;
+        text-transform: uppercase;
+    }
+    
+    .badge-default { background: #f3f4f6; color: #6b7280; }
+    .badge-enter { background: #d1fae5; color: #059669; border: 1px solid #a7f3d0; }
+    .badge-exit { background: #fee2e2; color: #dc2626; border: 1px solid #fecaca; }
+
+    .switch.disabled {
+        opacity: 0.4;
+        pointer-events: none; /* กันการคลิกที่ label */
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    tr { animation: fadeIn 0.3s ease-out forwards; }
+
+    /* hidden debug elements fromโค้ดเก่า */
+    #log{display:none;}
+    #statusSummary{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="ui-wrapper">
+
+    <div class="box responsive-width">
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        Smart Parking<br>System
+        <div id="statusSummary"></div>
+    </div>
+
+    <div class="mode-select responsive-width">
+        <div class="mode-box active" id="auto">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 3v1.5M4.5 8.25H3m18 0h-1.5M4.5 12H3m18 0h-1.5m-15 3.75H3m18 0h-1.5M8.25 19.5V21M12 3v1.5m0 15V21m3.75-18v1.5m0 15V21m-9-1.5h10.5a2.25 2.25 0 0 0 2.25-2.25V6.75a2.25 2.25 0 0 0-2.25-2.25H6.75A2.25 2.25 0 0 0 4.5 6.75v10.5a2.25 2.25 0 0 0 2.25 2.25Zm.75-12h9v9h-9v-9Z"/>
+            </svg>
+            <span>Auto</span>
+        </div>
+        <div class="mode-box" id="manual">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="icon">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7.864 4.243A7.5 7.5 0 0 1 19.5 10.5c0 2.92-.556 5.709-1.568 8.268M5.742 6.364A7.465 7.465 0 0 0 4.5 10.5a7.464 7.464 0 0 1-1.15 3.993m1.989 3.559A11.209 11.209 0 0 0 8.25 10.5a3.75 3.75 0 1 1 7.5 0c0 .527-.021 1.049-.064 1.565M12 10.5a14.94 14.94 0 0 1-3.6 9.75m6.633-4.596a18.666 18.666 0 0 1-2.485 5.33" />
+            </svg>
+            <span>Manual</span>
+        </div>
+    </div>
+    
+    <div class="section-header responsive-width">
+        <div>
+            <div class="title">Setting</div>
+            <div class="subtitle">Configuration</div>
+        </div>
+    </div>
+
+    <div class="setting-box responsive-width">
+        <div class="icon-circle">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+            </svg>
+        </div>
+        <div class="setting-info">
+            <div class="title">Toggle Gate</div>
+            <div class="subtitle">Auto manage Gate</div>
+        </div>
+        <label class="switch">
+            <input type="checkbox" id="gateToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="setting-box responsive-width">
+        <div class="icon-circle">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 0 0 1.5-.189m-1.5.189a6.01 6.01 0 0 1-1.5-.189m3.75 7.478a12.06 12.06 0 0 1-4.5 0m3.75 2.383a14.406 14.406 0 0 1-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 1 0-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+            </svg>
+        </div>
+        <div class="setting-info">
+            <div class="title">Light</div>
+            <div class="subtitle">Control LED</div>
+        </div>
+        <label class="switch">
+            <input type="checkbox" id="lightToggle">
+            <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="section-header responsive-width" style="margin-top: 25px;">
+        <div>
+            <div class="title">Recent Activity</div>
+            <div class="subtitle">Latest 5 vehicles</div>
+        </div>
+        <div id="lastUpdated" style="font-size: 11px; color: #9ca3af; background: #f3f4f6; padding: 4px 8px; border-radius: 10px;">Waiting...</div>
+    </div>
+
+    <div class="table-card responsive-width">
+        <div id="tableWrap">
+            <div class="loading-text">Loading Data...</div>
+        </div>
+    </div>
+
+</div>
+
+<!-- hidden log จากโค้ดเก่า -->
+<pre id="log"></pre>
+
+<script>
+// ====== utils log + post (เดิม) ======
+function log(t){
+  const el=document.getElementById("log");
+  el.textContent+=t+"\n";
+  el.scrollTop=el.scrollHeight;
+}
+
+function post(url,data){
+  return fetch(url,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(data)
+  });
+}
+
+// ====== CONTROL UI: AUTO / MANUAL ======
+document.getElementById("auto").onclick=()=>{
+  post("/setMode",{mode:"AUTO"});
+  setModeUI("AUTO");
+};
+document.getElementById("manual").onclick=()=>{
+  post("/setMode",{mode:"MANUAL"});
+  setModeUI("MANUAL");
+};
+
+function setModeUI(m){
+  document.getElementById("auto").classList.remove("active");
+  document.getElementById("manual").classList.remove("active");
+  if(m==="AUTO") document.getElementById("auto").classList.add("active");
+  else document.getElementById("manual").classList.add("active");
+
+  // --- เปิด/ปิดการใช้งาน gate / light ตามโหมด ---
+  const isAuto = (m === "AUTO");
+
+  gateSwitch.disabled  = isAuto;
+  lightSwitch.disabled = isAuto;
+
+  const gateLabel  = gateSwitch.closest('.switch');
+  const lightLabel = lightSwitch.closest('.switch');
+
+  if (gateLabel)  gateLabel.classList.toggle('disabled', isAuto);
+  if (lightLabel) lightLabel.classList.toggle('disabled', isAuto);
+
+  refreshStatusSummary();
+}
+
+
+let gateOpen=false;
+let lightOn=false;
+
+const gateSwitch  = document.getElementById("gateToggle");
+const lightSwitch = document.getElementById("lightToggle");
+
+// toggle gate
+gateSwitch.addEventListener("change",()=>{
+  gateOpen = gateSwitch.checked;
+  post("/gate",{action:gateOpen?"OPEN":"CLOSE"});
+  refreshStatusSummary();
+});
+
+// toggle light
+lightSwitch.addEventListener("change",()=>{
+  lightOn = lightSwitch.checked;
+  post("/light",{on:lightOn});
+  refreshStatusSummary();
+});
+
+function refreshStatusSummary(){
+  const mode=document.getElementById("auto").classList.contains("active")?"AUTO":"MANUAL";
+  const txt=`Mode: ${mode} • Gate ${gateOpen?"OPEN":"CLOSED"} • Light ${lightOn?"ON":"OFF"}`;
+  const el=document.getElementById("statusSummary");
+  if(el) el.textContent=txt;
+}
+
+// ====== GOOGLE SHEETS (แบบเดิม: 2 ชีต CSV, match timestamp) ======
+const SHEET1_URL =
+  "https://docs.google.com/spreadsheets/d/1rJ_9ELdw9ShTD_pqXm1alPY_44MDU-9NaPGlsbXe-Qk/export?format=csv&gid=0";
+// TimeStamp_Gateway: A=timestamp, B=event, C=license
+
+const SHEET2_URL =
+  "https://docs.google.com/spreadsheets/d/1_1pHJn6yMn6kNMvm66dLyfKY07PNL1aPkgySWbBDUm4/export?format=csv&gid=0";  //ไม่ได้ใช้
+// car-entry-data: A=license, B=type, C=timestamp
+
+function parseCSVRow(line){
+  const out=[];
+  let cur="";
+  let inQuotes=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c === '"'){
+      if(inQuotes && line[i+1] === '"'){
+        cur+='"'; i++;
+      }else{
+        inQuotes=!inQuotes;
+      }
+    }else if(c === ',' && !inQuotes){
+      out.push(cur);
+      cur="";
+    }else{
+      cur+=c;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function parseCSV(text){
+  const lines=text.trim().split(/\r?\n/).filter(l=>l.length>0);
+  if(lines.length===0) return [];
+  return lines.map(parseCSVRow);
+}
+
+function renderTable(rows){
+  const wrap=document.getElementById("tableWrap");
+  if(!wrap) return;
+
+  let html = "<table>";
+  html += `
+    <thead>
+      <tr>
+        <th width="35%">LICENSE</th>
+        <th width="20%" style="text-align:center;">TYPE</th>
+        <th width="45%" class="ts-head">TIME</th>
+      </tr>
+    </thead>
+    <tbody>
+  `;
+
+  if(!rows || rows.length===0){
+    html += `<tr><td colspan="3" style="text-align:center; color:#999; padding: 30px;">No Data Found</td></tr>`;
+  }else{
+    rows.forEach(r=>{
+      let dateTimeDisplay = r.timestamp || "";
+      try{
+        const dateObj = new Date(r.timestamp.replace(" ","T")); // "YYYY-MM-DD HH:MM:SS"
+        if(!isNaN(dateObj)){
+          const datePart = dateObj.toLocaleDateString('th-TH',{day:'2-digit',month:'short'});
+          const timePart = dateObj.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+          dateTimeDisplay =
+            `<span style="font-weight:600; color:#374151;">${timePart}</span><br>`+
+            `<span style="font-size:10px; color:#9ca3af;">${datePart}</span>`;
+        }
+      }catch(e){}
+
+      let typeText = "";
+      let badgeClass = "badge badge-default";
+      if(r.event){
+        const ev = r.event.toString().toUpperCase();
+        if(ev==="ENTRY"){ typeText="enter"; badgeClass="badge badge-enter"; }
+        else if(ev==="EXIT"){ typeText="exit"; badgeClass="badge badge-exit"; }
+        else { typeText=ev.toLowerCase(); }
+      }
+
+      html += `
+        <tr>
+          <td>
+            <div style="font-weight:700; font-size: 15px; color:#111;">${r.license || "-"}</div>
+          </td>
+          <td style="text-align:center;">
+            <span class="${badgeClass}">${typeText || "-"}</span>
+          </td>
+          <td class="ts-col">${dateTimeDisplay}</td>
+        </tr>
+      `;
+    });
+  }
+
+  html += "</tbody></table>";
+  wrap.innerHTML = html;
+}
+
+function parseTimestampToMs(ts){
+  if(!ts) return NaN;
+  // "2025-12-04 14:11:52" → "2025-12-04T14:11:52"
+  const iso = ts.replace(" ", "T");
+  const d = new Date(iso);
+  return d.getTime(); // NaN ถ้า parse ไม่ได้
+}
+
+async function fetchSheetsAndRender(){
+  const statusEl = document.getElementById("lastUpdated");
+  try{
+    if(statusEl) statusEl.textContent="Loading...";
+
+    // ดึงแค่ชีตเดียว
+    const res1  = await fetch(SHEET1_URL);
+    const text1 = await res1.text();
+
+    const rows1 = parseCSV(text1);
+
+    if(rows1.length===0){
+      renderTable([]);
+      if(statusEl) statusEl.textContent="No gateway data";
+      return;
+    }
+
+    // ข้าม header แถวแรก
+    const data1 = rows1.slice(1);
+
+    // map: A=timestamp, B=event, C=license
+    const merged = data1.map(cols=>{
+      const ts  = (cols[0]||"").trim(); // timestamp
+      const ev  = (cols[1]||"").trim(); // event
+      const lic = (cols[2]||"").trim(); // license
+      return {timestamp:ts,event:ev,license:lic};
+    });
+
+    const latest = merged.filter(r=>r.timestamp).slice(-5).reverse();
+    renderTable(latest);
+
+    if(statusEl){
+      const now = new Date();
+      statusEl.innerHTML =
+        `<svg style="width:10px;height:10px;display:inline-block;margin-right:2px;" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg> `+
+        now.toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+    }
+  }catch(e){
+    console.error(e);
+    renderTable([]);
+    const statusEl2 = document.getElementById("lastUpdated");
+    if(statusEl2) statusEl2.textContent="Failed to load";
+  }
+}
+
+
+setModeUI("AUTO");  // ตั้งค่าเริ่มต้นให้เป็น Auto และล็อกปุ่ม gate/light
+fetchSheetsAndRender();
+setInterval(fetchSheetsAndRender,5000);
+
+</script>
+
+</body>
+</html>
